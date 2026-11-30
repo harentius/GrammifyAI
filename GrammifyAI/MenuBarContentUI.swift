@@ -1,42 +1,54 @@
 import SwiftUI
 
 struct MenuBarContentUI: View {
-    @StateObject var appState: AppState
+    @ObservedObject var appState: AppState
     @ObservedObject var checkForUpdatesViewModel: CheckForUpdatesViewModel
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        VStack(alignment: .leading) {
-            HStack {
-                Text("GrammifyAI")
-                Text("\(getAppVersion())")
-                    .foregroundColor(.gray)
+        Text("GrammifyAI \(getAppVersion())")
+
+        Divider()
+
+        PreconditionsUI(appState: appState) {
+            appState.showSettingsUI = true
+            openAppWindow(id: "settings")
+        }
+
+        Button("Statistics…") {
+            appState.showStatisticsUI = true
+            openAppWindow(id: "statistics")
+        }
+
+        Button("Settings…") {
+            appState.showSettingsUI = true
+            openAppWindow(id: "settings")
+        }
+        .keyboardShortcut(",", modifiers: .command)
+
+        Button("Check for Updates…") {
+            checkForUpdatesViewModel.checkForUpdates()
+        }
+        .disabled(!checkForUpdatesViewModel.canCheckForUpdates)
+
+        Divider()
+
+        Button("Quit GrammifyAI") {
+            NSApp.terminate(nil)
+        }
+        .keyboardShortcut("q", modifiers: .command)
+    }
+
+    private func openAppWindow(id: String) {
+        openWindow(id: id)
+        DispatchQueue.main.async {
+            NSApplication.shared.activate(ignoringOtherApps: true)
+            if let window = NSApplication.shared.windows.first(where: {
+                $0.identifier?.rawValue == id || $0.title.lowercased() == id
+            }) {
+                window.makeKeyAndOrderFront(nil)
             }
-            Divider().padding([.bottom], 10)
-
-            PreconditionsUI(appState: appState)
-
-            SettingsUI(appState: appState)
-
-            if !appState.showSettingsUI {
-                Button("Statistics") {
-                    appState.showStatisticsUI = true
-                    NSApplication.shared.activate(ignoringOtherApps: true)
-                    openWindow(id: "statistics")
-                }
-
-                Button("Check for Updates...") {
-                    checkForUpdatesViewModel.checkForUpdates()
-                }
-                .disabled(!checkForUpdatesViewModel.canCheckForUpdates)
-            }
-
-            Divider()
-
-            Button("Quit") {
-                NSApp.terminate(nil)
-            }
-        }.padding()
+        }
     }
 
     func getAppVersion() -> String {
@@ -51,6 +63,9 @@ struct MenuBarContentUI: View {
     let appState = AppState()
     appState.openAIKeySetUp = false
 
-    return MenuBarContentUI(appState: appState, checkForUpdatesViewModel: CheckForUpdatesViewModel())
-        .frame(width: 300, height: 200)
+    return VStack(alignment: .leading) {
+        MenuBarContentUI(appState: appState, checkForUpdatesViewModel: CheckForUpdatesViewModel())
+    }
+    .padding()
+    .frame(width: 300, height: 200)
 }

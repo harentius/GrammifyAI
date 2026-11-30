@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0
+
+* Move Settings into a dedicated popup window with grouped sections, aligned input fields, and Cancel (⎋) / Save (↩) actions
+* Switch the menu bar dropdown to a native macOS menu with version header, keyboard shortcuts (⌘, for Settings and ⌘Q for Quit), and actionable setup warnings
+
 ## 0.15.0
 
 * Support text selection and in-place replacement in Electron, web, and canvas applications (such as VS Code and Google Docs) using a two-tier Accessibility API + ⌘ + C clipboard fallback with automatic clipboard restoration

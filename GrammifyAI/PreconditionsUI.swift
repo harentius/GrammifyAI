@@ -2,33 +2,33 @@ import SwiftUI
 
 struct PreconditionsUI: View {
     @ObservedObject var appState: AppState
+    var onOpenSettings: () -> Void = {}
 
     var body: some View {
-        VStack(alignment: .leading) {
-            if !appState.showSettingsUI {
-                if !appState.openAIKeySetUp {
-                    Text("Please enter you OpenAI key in Settings")
-                        .foregroundStyle(.red)
-                        .padding([.bottom], 10)
-                }
-
-                if !appState.accessibilityAPIPermissionSetUp {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Please grant GrammifyAI access to Accessibility API")
-                            .foregroundStyle(.red)
-
-                        HStack(spacing: 8) {
-                            Button("Grant Permission") {
-                                appState.requestAccessibilityPermission()
-                            }
-                            Button("Open System Settings") {
-                                appState.openAccessibilitySettings()
-                            }
-                        }
-                    }
-                    .padding([.bottom], 10)
-                }
+        if !appState.openAIKeySetUp {
+            Button {
+                onOpenSettings()
+            } label: {
+                Label("Set OpenAI Key in Settings…", systemImage: "exclamationmark.triangle")
             }
+        }
+
+        if !appState.accessibilityAPIPermissionSetUp {
+            Text("Accessibility Access Required")
+            Button {
+                appState.requestAccessibilityPermission()
+            } label: {
+                Label("Grant Permission…", systemImage: "hand.raised")
+            }
+            Button {
+                appState.openAccessibilitySettings()
+            } label: {
+                Label("Open System Settings…", systemImage: "gear")
+            }
+        }
+
+        if !appState.openAIKeySetUp || !appState.accessibilityAPIPermissionSetUp {
+            Divider()
         }
     }
 }
@@ -38,6 +38,9 @@ struct PreconditionsUI: View {
     appState.openAIKeySetUp = false
     appState.accessibilityAPIPermissionSetUp = false
 
-    return PreconditionsUI(appState: appState)
-        .frame(width: 300, height: 200)
+    return VStack(alignment: .leading) {
+        PreconditionsUI(appState: appState)
+    }
+    .padding()
+    .frame(width: 300, height: 200)
 }
