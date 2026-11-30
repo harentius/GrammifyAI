@@ -3,7 +3,8 @@ import KeyboardShortcuts
 import SwiftData
 
 struct SettingsUI: View {
-    @StateObject var appState: AppState
+    @ObservedObject var appState: AppState
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var historyStore: HistoryStore?
     @State private var apiUrl: String = SettingsManager.getAIUrl()
@@ -15,115 +16,146 @@ struct SettingsUI: View {
     @State private var showingClearConfirmation: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading) {
-            if appState.showSettingsUI {
-                HStack {
-                    Text("API key")
-                    SecureField("API key", text: $openAIKey)
-                        .textFieldStyle(RoundedBorderTextFieldStyle())
-                        .disableAutocorrection(true)
+        VStack(alignment: .leading, spacing: 14) {
+            GroupBox("AI Provider") {
+                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+                    GridRow {
+                        Text("API Key")
+                            .foregroundStyle(.secondary)
+                            .frame(width: 72, alignment: .leading)
+                        SecureField("API key", text: $openAIKey)
+                            .textFieldStyle(.roundedBorder)
+                            .disableAutocorrection(true)
+                    }
+
+                    GridRow {
+                        Text("API URL")
+                            .foregroundStyle(.secondary)
+                            .frame(width: 72, alignment: .leading)
+                        TextField("https://api.openai.com", text: $apiUrl)
+                            .textFieldStyle(.roundedBorder)
+                            .disableAutocorrection(true)
+                    }
+
+                    GridRow {
+                        Text("Model")
+                            .foregroundStyle(.secondary)
+                            .frame(width: 72, alignment: .leading)
+                        TextField("gpt-4o-mini", text: $model)
+                            .textFieldStyle(.roundedBorder)
+                            .disableAutocorrection(true)
+                    }
                 }
+                .padding(8)
+            }
 
-                HStack {
-                    Text("API URL")
-                    TextField("API URL", text: $apiUrl)
-                        .textFieldStyle(RoundedBorderTextFieldStyle())
-                        .disableAutocorrection(true)
+            GroupBox("General") {
+                VStack(spacing: 10) {
+                    HStack {
+                        Text("Improve writing shortcut")
+                        Spacer()
+                        KeyboardShortcuts.Recorder(for: .improveWriting)
+                    }
+
+                    Divider()
+
+                    HStack {
+                        Text("Launch at Login")
+                        Spacer()
+                        Toggle("", isOn: $launchAtLogin)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                    }
+
+                    Divider()
+
+                    HStack {
+                        Text("Open suggestion near selected text")
+                        Spacer()
+                        Toggle("", isOn: $openNearSelection)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                    }
                 }
+                .padding(8)
+            }
 
+            GroupBox("History") {
                 HStack {
-                    Text("Model name")
-                    TextField("Model name", text: $model)
-                        .textFieldStyle(RoundedBorderTextFieldStyle())
-                        .disableAutocorrection(true)
-                }
-
-                Form {
-                    KeyboardShortcuts.Recorder("Improve writing shortcut:", name: .improveWriting)
-                }
-
-                HStack {
-                    Toggle("Launch at Login", isOn: $launchAtLogin)
-                }
-
-                HStack {
-                    Toggle("Open suggestion near selected text", isOn: $openNearSelection)
-                }
-
-                Divider()
-
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text("Correction History")
-                            .font(.headline)
                         Text("\(historyCount) items in history")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    if !showingClearConfirmation {
-                        Button("Clear History") {
-                            showingClearConfirmation = true
-                        }
-                        .foregroundColor(.white)
-                        .buttonStyle(.borderedProminent)
-                        .tint(.red)
+                    Button("Clear History…", role: .destructive) {
+                        showingClearConfirmation = true
                     }
+                    .foregroundStyle(historyCount == 0 ? Color.secondary : Color.red)
+                    .disabled(historyCount == 0)
                 }
-                .padding(.vertical, 4)
-
-                if showingClearConfirmation {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Are you sure you want to clear all \(historyCount) correction records? This action cannot be undone.")
-                            .font(.caption)
-                        HStack {
-                            Button("Cancel") {
-                                showingClearConfirmation = false
-                            }
-                            Button("Clear") {
-                                historyStore?.clearHistory()
-                                appState.historyVersion += 1
-                                refreshHistoryCount()
-                                showingClearConfirmation = false
-                            }
-                            .foregroundColor(.white)
-                            .buttonStyle(.borderedProminent)
-                            .tint(.red)
-                        }
-                    }
-                    .padding(8)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .controlBackgroundColor)))
-                }
-
-                HStack {
-                    Button("Save") {
-                        SettingsManager.setAIApiToken(token: openAIKey)
-                        SettingsManager.setAIUrl(url: apiUrl)
-                        SettingsManager.setAIModel(model: model)
-                        SettingsManager.setLaunchAtLogin(enabled: launchAtLogin)
-                        SettingsManager.setOpenNearSelection(enabled: openNearSelection)
-
-                        appState.checkPreconditions()
-                        appState.showSettingsUI = false
-                    }
-                }
-            } else {
-                Button("Settings") {
-                    appState.showSettingsUI = true
-                }
+                .padding(8)
             }
+
+            HStack(spacing: 8) {
+                Spacer()
+                Button("Cancel") {
+                    appState.showSettingsUI = false
+                    dismiss()
+                }
+                .keyboardShortcut(.cancelAction)
+
+                Button("Save") {
+                    SettingsManager.setAIApiToken(token: openAIKey)
+                    SettingsManager.setAIUrl(url: apiUrl)
+                    SettingsManager.setAIModel(model: model)
+                    SettingsManager.setLaunchAtLogin(enabled: launchAtLogin)
+                    SettingsManager.setOpenNearSelection(enabled: openNearSelection)
+
+                    appState.checkPreconditions()
+                    appState.showSettingsUI = false
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .buttonStyle(.borderedProminent)
+            }
+            .padding(.top, 2)
         }
-        .onChange(of: appState.showSettingsUI) { _, newValue in
-            if newValue {
-                initializeStoreAndRefresh()
+        .padding(20)
+        .frame(width: 460)
+        .alert("Clear Correction History?", isPresented: $showingClearConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Clear All History", role: .destructive) {
+                historyStore?.clearHistory()
+                appState.historyVersion += 1
+                refreshHistoryCount()
             }
+        } message: {
+            Text("Are you sure you want to clear all \(historyCount) correction records? This action cannot be undone.")
         }
         .onChange(of: appState.historyVersion) { _, _ in
             refreshHistoryCount()
         }
         .onAppear {
+            appState.showSettingsUI = true
+            reloadSettings()
             initializeStoreAndRefresh()
         }
+        .onDisappear {
+            appState.showSettingsUI = false
+            showingClearConfirmation = false
+        }
+    }
+
+    private func reloadSettings() {
+        apiUrl = SettingsManager.getAIUrl()
+        model = SettingsManager.getAIModel()
+        openAIKey = SettingsManager.getAIApiToken()
+        launchAtLogin = SettingsManager.getLaunchAtLogin()
+        openNearSelection = SettingsManager.getOpenNearSelection()
     }
 
     @MainActor
@@ -145,5 +177,4 @@ struct SettingsUI: View {
 
 #Preview {
     SettingsUI(appState: AppState())
-        .frame(width: 300, height: 200)
 }

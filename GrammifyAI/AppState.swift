@@ -35,6 +35,7 @@ final class AppState: ObservableObject {
     @Published var accessibilityAPIError = ""
 
     private var accessibilityPollTimer: Timer?
+    private var menuTrackingObserver: NSObjectProtocol?
 
     private static var isRunningInPreview: Bool {
         ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
@@ -43,8 +44,18 @@ final class AppState: ObservableObject {
     init() {
         checkPreconditions()
 
-        if !accessibilityAPIPermissionSetUp && !Self.isRunningInPreview {
-            requestAccessibilityPermission()
+        if !Self.isRunningInPreview {
+            if !accessibilityAPIPermissionSetUp {
+                requestAccessibilityPermission()
+            }
+
+            menuTrackingObserver = NotificationCenter.default.addObserver(
+                forName: NSMenu.didBeginTrackingNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                self?.checkPreconditions()
+            }
         }
 
         KeyboardShortcuts.onKeyDown(for: .improveWriting) { [self] in
@@ -79,6 +90,9 @@ final class AppState: ObservableObject {
 
     deinit {
         accessibilityPollTimer?.invalidate()
+        if let menuTrackingObserver {
+            NotificationCenter.default.removeObserver(menuTrackingObserver)
+        }
     }
 
     public func checkPreconditions() {

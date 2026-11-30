@@ -9,7 +9,6 @@ struct GrammifyAIApp: App {
     @StateObject private var appState = AppState()
     @StateObject private var checkForUpdatesViewModel = CheckForUpdatesViewModel()
     @Environment(\.openWindow) private var openWindow
-    @State var observer: NSKeyValueObservation?
 
     // SwiftData model container for correction history
     let modelContainer: ModelContainer = {
@@ -78,17 +77,11 @@ struct GrammifyAIApp: App {
     var body: some Scene {
         MenuBarExtra {
             MenuBarContentUI(appState: appState, checkForUpdatesViewModel: checkForUpdatesViewModel)
-                .onAppear {
-                    observer = NSApplication.shared.observe(\.keyWindow) { x, y in
-                        if NSApplication.shared.keyWindow != nil {
-                            appState.checkPreconditions()
-                        }
-                    }
-                }
                 .modelContainer(modelContainer)
         } label: {
             Image(systemName: "wand.and.stars")
-        }.menuBarExtraStyle(.window)
+        }
+        .menuBarExtraStyle(.menu)
 
         Window("Suggestion", id: "suggestion") {
             SuggestionUI(appState: appState)
@@ -106,6 +99,19 @@ struct GrammifyAIApp: App {
             if appState.showSuggestionUI {
                 NSApplication.shared.activate(ignoringOtherApps: true)
                 openWindow(id: "suggestion")
+            }
+        }
+
+        Window("Settings", id: "settings") {
+            SettingsUI(appState: appState)
+                .modelContainer(modelContainer)
+        }
+        .windowResizability(.contentSize)
+        .commandsRemoved()
+        .onChange(of: appState.showSettingsUI, initial: true) { oldState, newState in
+            if (newState) {
+                NSApplication.shared.activate(ignoringOtherApps: true)
+                openWindow(id: "settings")
             }
         }
 
