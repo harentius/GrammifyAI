@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0
+
+* Add custom prompt editor in Settings with a 'Customized' badge and 'Reset to Default' button while keeping JSON output formatting and error categorization protected
+* Preserve user-edited prompts across app updates while automatically refreshing unedited default prompts
+* Move correction history item count and 'Clear History…' management from Settings to the Statistics window
+
 ## 0.16.0
 
 * Move Settings into a dedicated popup window with grouped sections, aligned input fields, and Cancel (⎋) / Save (↩) actions
