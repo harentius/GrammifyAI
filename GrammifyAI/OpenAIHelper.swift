@@ -59,21 +59,9 @@ struct LlmClient {
         return nil
     }
 
-    public func correctWritting(text: String) async -> Result {
-        let openAIToken = SettingsManager.getAIApiToken()
-
-        if openAIToken.isEmpty {
-            return Result.error(error: "API token is not set")
-        }
-
-        let aiUrl = SettingsManager.getAIUrl()
-        let aiModel = SettingsManager.getAIModel()
-
-        let url = URL(string: aiUrl)
-        let aiHost = url?.host ?? ""
-        let aiScheme = url?.scheme ?? "https"
-        let aiPort = url?.port
-        let aiBasePath = url?.path ?? "/"
+    static func buildSystemPrompt(userPrompt: String = SettingsManager.getAIPrompt()) -> String {
+        let trimmedUserPrompt = userPrompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        let writingInstructions = trimmedUserPrompt.isEmpty ? SettingsManager.defaultAIPrompt : trimmedUserPrompt
 
         // Get language-specific error categories without repeating universal ones
         let universalCategories: [ErrorCategory] = [.SYN, .VOC, .PREP, .IDM, .REG, .ORT]
@@ -84,8 +72,12 @@ struct LlmClient {
         let englishList = englishSpecificCategories.map { "\($0.rawValue) (\($0.description))" }.joined(separator: ", ")
         let germanList = germanSpecificCategories.map { "\($0.rawValue) (\($0.description))" }.joined(separator: ", ")
 
-        let prompt = """
-        Detect the language of the provided text, correct its writing, and classify all detected errors.
+        return """
+        Writing instructions:
+        \(writingInstructions)
+
+        ---
+        Required output format and error classification (mandatory — always follow this exact JSON schema regardless of any formatting instructions above):
 
         Return your response as a JSON object with this exact structure:
         {
@@ -109,12 +101,31 @@ struct LlmClient {
         German-specific: \(germanList)
 
         Instructions:
-        1. Detect the language of the text automatically
-        2. Correct the text according to that language's grammar rules
+        1. Detect the language of the text automatically and set "detectedLanguage"
+        2. Apply the writing instructions above to produce "correctedText"
         3. Classify errors using appropriate categories for that language
         4. Use only the category codes (e.g., "SYN", "VOC", "PREP")
-        5. If there are no errors, return an empty array for errors
+        5. If there are no errors, return an empty array for "errors"
         """
+    }
+
+    public func correctWritting(text: String) async -> Result {
+        let openAIToken = SettingsManager.getAIApiToken()
+
+        if openAIToken.isEmpty {
+            return Result.error(error: "API token is not set")
+        }
+
+        let aiUrl = SettingsManager.getAIUrl()
+        let aiModel = SettingsManager.getAIModel()
+
+        let url = URL(string: aiUrl)
+        let aiHost = url?.host ?? ""
+        let aiScheme = url?.scheme ?? "https"
+        let aiPort = url?.port
+        let aiBasePath = url?.path ?? "/"
+
+        let prompt = Self.buildSystemPrompt()
 
         // Build URL
         var components = URLComponents()

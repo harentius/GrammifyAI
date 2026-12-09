@@ -53,6 +53,7 @@ xcodebuild -scheme GrammifyAI -configuration Release archive -archivePath ./buil
 
 **LlmClient.swift** (`OpenAIHelper.swift`) - LLM API integration
 - Sends text to OpenAI-compatible endpoint using structured `system` and `user` messages with `response_format: json_object` and `temperature: 0.1`
+- Combines the user-configurable writing prompt with a mandatory JSON output format and error categorization schema so user prompt edits cannot break response parsing
 - Supports custom API URLs via settings (defaults to OpenAI)
 - Returns `Result` with corrected text, detected language, classified error fragments, or error details
 
@@ -68,7 +69,7 @@ xcodebuild -scheme GrammifyAI -configuration Release archive -archivePath ./buil
 - Returns `AttributedString` with color-coded changes (green=insert, red=delete)
 
 **SettingsManager.swift** - User preferences persistence
-- Stores API token encrypted with AES-GCM (`CryptoKit`) in `~/Library/Application Support/harentius.GrammifyAI/credentials.enc` (with automatic migration from legacy `UserDefaults` and Keychain), and URL, model, and launch-at-login via `UserDefaults`
+- Stores API token encrypted with AES-GCM (`CryptoKit`) in `~/Library/Application Support/harentius.GrammifyAI/credentials.enc` (with automatic migration from legacy `UserDefaults` and Keychain), and URL, model, custom prompt (`AI_PROMPT` + `AI_PROMPT_EDITED` flag so app updates only overwrite unedited prompts), and launch-at-login via `UserDefaults`
 - Defaults: `https://api.openai.com` and `gpt-4o-mini`
 - Handles `SMAppService` registration for launch-at-login (macOS 13+)
 

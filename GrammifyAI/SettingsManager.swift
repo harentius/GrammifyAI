@@ -9,9 +9,13 @@ struct SettingsManager {
     private static let SETTING_AI_API_TOKEN = "OPENAI_TOKEN"
     private static let SETTING_AI_API_URL = "API_URL"
     private static let SETTING_AI_MODEL = "AI_MODEL"
+    private static let SETTING_AI_PROMPT = "AI_PROMPT"
+    private static let SETTING_AI_PROMPT_EDITED = "AI_PROMPT_EDITED"
     private static let SETTING_LAUNCH_AT_LOGIN = "LAUNCH_AT_LOGIN"
     private static let SETTING_OPEN_NEAR_SELECTION = "OPEN_NEAR_SELECTION"
     private static let CREDENTIALS_FILENAME = "credentials.enc"
+
+    public static let defaultAIPrompt = "Detect the language of the provided text and correct its writing according to that language's grammar rules."
 
     private static var cachedApiToken: String?
 
@@ -236,5 +240,45 @@ struct SettingsManager {
 
     static public func setOpenNearSelection(enabled: Bool) {
         UserDefaults.standard.set(enabled, forKey: SettingsManager.SETTING_OPEN_NEAR_SELECTION)
+    }
+
+    static public func isAIPromptEdited() -> Bool {
+        return UserDefaults.standard.bool(forKey: SettingsManager.SETTING_AI_PROMPT_EDITED)
+    }
+
+    /// Refreshes the stored prompt to the current app version's default prompt
+    /// only when the user has not customized it.
+    static public func syncDefaultPromptIfNeeded() {
+        guard !isRunningInPreview else { return }
+        if !isAIPromptEdited() {
+            UserDefaults.standard.set(defaultAIPrompt, forKey: SettingsManager.SETTING_AI_PROMPT)
+        }
+    }
+
+    static public func getAIPrompt() -> String {
+        if isAIPromptEdited(),
+           let prompt = UserDefaults.standard.string(forKey: SettingsManager.SETTING_AI_PROMPT),
+           !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return prompt
+        }
+
+        return defaultAIPrompt
+    }
+
+    static public func setAIPrompt(prompt: String) {
+        let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if trimmed.isEmpty || trimmed == defaultAIPrompt {
+            UserDefaults.standard.set(defaultAIPrompt, forKey: SettingsManager.SETTING_AI_PROMPT)
+            UserDefaults.standard.set(false, forKey: SettingsManager.SETTING_AI_PROMPT_EDITED)
+        } else {
+            UserDefaults.standard.set(trimmed, forKey: SettingsManager.SETTING_AI_PROMPT)
+            UserDefaults.standard.set(true, forKey: SettingsManager.SETTING_AI_PROMPT_EDITED)
+        }
+    }
+
+    static public func resetAIPrompt() {
+        UserDefaults.standard.set(defaultAIPrompt, forKey: SettingsManager.SETTING_AI_PROMPT)
+        UserDefaults.standard.set(false, forKey: SettingsManager.SETTING_AI_PROMPT_EDITED)
     }
 }

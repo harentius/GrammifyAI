@@ -7,8 +7,18 @@ struct SettingsUI: View {
     @State private var apiUrl: String = SettingsManager.getAIUrl()
     @State private var model: String = SettingsManager.getAIModel()
     @State private var openAIKey: String = SettingsManager.getAIApiToken()
+    @State private var prompt: String = SettingsManager.getAIPrompt()
     @State private var launchAtLogin: Bool = SettingsManager.getLaunchAtLogin()
     @State private var openNearSelection: Bool = SettingsManager.getOpenNearSelection()
+
+    private var isPromptCustomized: Bool {
+        let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !trimmed.isEmpty && trimmed != SettingsManager.defaultAIPrompt
+    }
+
+    private var canResetPrompt: Bool {
+        prompt != SettingsManager.defaultAIPrompt
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -42,6 +52,54 @@ struct SettingsUI: View {
                     }
                 }
                 .padding(8)
+            }
+
+            GroupBox {
+                VStack(alignment: .leading, spacing: 8) {
+                    TextEditor(text: $prompt)
+                        .font(.body)
+                        .autocorrectionDisabled(true)
+                        .scrollContentBackground(.hidden)
+                        .padding(6)
+                        .frame(height: 88)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(Color(nsColor: .textBackgroundColor))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(Color(nsColor: .separatorColor), lineWidth: 1)
+                        )
+
+                    HStack(alignment: .center, spacing: 8) {
+                        Text("Response format and error categories are managed automatically.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        Spacer()
+
+                        Button("Reset to Default") {
+                            prompt = SettingsManager.defaultAIPrompt
+                        }
+                        .controlSize(.small)
+                        .disabled(!canResetPrompt)
+                    }
+                }
+                .padding(8)
+            } label: {
+                HStack(spacing: 6) {
+                    Text("Prompt")
+                    if isPromptCustomized {
+                        Text("Customized")
+                            .font(.caption2)
+                            .fontWeight(.medium)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .background(Color.accentColor.opacity(0.15))
+                            .foregroundStyle(Color.accentColor)
+                            .clipShape(Capsule())
+                    }
+                }
             }
 
             GroupBox("General") {
@@ -89,6 +147,7 @@ struct SettingsUI: View {
                     SettingsManager.setAIApiToken(token: openAIKey)
                     SettingsManager.setAIUrl(url: apiUrl)
                     SettingsManager.setAIModel(model: model)
+                    SettingsManager.setAIPrompt(prompt: prompt)
                     SettingsManager.setLaunchAtLogin(enabled: launchAtLogin)
                     SettingsManager.setOpenNearSelection(enabled: openNearSelection)
 
@@ -116,6 +175,7 @@ struct SettingsUI: View {
         apiUrl = SettingsManager.getAIUrl()
         model = SettingsManager.getAIModel()
         openAIKey = SettingsManager.getAIApiToken()
+        prompt = SettingsManager.getAIPrompt()
         launchAtLogin = SettingsManager.getLaunchAtLogin()
         openNearSelection = SettingsManager.getOpenNearSelection()
     }
