@@ -3,6 +3,14 @@
     <channel>
         <title>GrammifyAI</title>
         <item>
+            <title>0.17.0</title>
+            <pubDate>Wed, 09 Dec 2026 21:09:02 +0000</pubDate>
+            <sparkle:version>1700</sparkle:version>
+            <sparkle:shortVersionString>0.17.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.5</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/harentius/GrammifyAI/releases/download/0.17.0/GrammifyAI-0.17.0.zip" length="1482895" type="application/octet-stream" sparkle:edSignature="5o/yy6+xGidClfsDFYrqmd23tmu9oZm3SaIdGFmqUbwQKC0iFpfwi3P2q7P9243qYMFfkE/QeReHG3Jo1DS9Bg=="/>
+        </item>
+        <item>
             <title>0.16.0</title>
             <pubDate>Mon, 30 Nov 2026 20:43:24 +0000</pubDate>
             <sparkle:version>1600</sparkle:version>
@@ -17,14 +25,6 @@
             <sparkle:shortVersionString>0.15.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.5</sparkle:minimumSystemVersion>
             <enclosure url="https://github.com/harentius/GrammifyAI/releases/download/0.15.0/GrammifyAI-0.15.0.zip" length="1468481" type="application/octet-stream" sparkle:edSignature="TQfAR4OIYgGUO7/xB0k5ueY4oc4xuUVDKXoxZibnHuaTYUKs5LpzfIpAhNzHtTyNPZMJ4PKLwdGtEZimZdSfBg=="/>
-        </item>
-        <item>
-            <title>0.14.0</title>
-            <pubDate>Sat, 14 Nov 2026 16:52:48 +0000</pubDate>
-            <sparkle:version>1400</sparkle:version>
-            <sparkle:shortVersionString>0.14.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.5</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/harentius/GrammifyAI/releases/download/0.14.0/GrammifyAI-0.14.0.zip" length="1459424" type="application/octet-stream" sparkle:edSignature="QSFxM5Bbrho8nwcLPlz49S6hTNAYnBYfHQ9RoGbiDWoPOKmzWDGaxH7LZHVfLKKuYPjYLoY9fFNDXPqCDwBhBg=="/>
         </item>
     </channel>
 </rss>
