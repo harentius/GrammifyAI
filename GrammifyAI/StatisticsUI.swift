@@ -26,6 +26,7 @@ struct StatisticsUI: View {
     @State private var totalEntries: Int = 0
     @State private var matchingEntries: Int = 0
     @State private var errorFreeEntries: Int = 0
+    @State private var totalHistoryCount: Int = 0
     @State private var showClearHistoryConfirmation: Bool = false
 
     private var availableErrorCategories: [ErrorCategory] {
@@ -317,7 +318,7 @@ struct StatisticsUI: View {
             Divider()
 
             // Footer: Export & Clear History buttons
-            HStack {
+            HStack(spacing: 12) {
                 Button("Export CSV") {
                     exportToCSV()
                 }
@@ -325,10 +326,15 @@ struct StatisticsUI: View {
 
                 Spacer()
 
+                Text("\(totalHistoryCount) items in history")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+
                 Button("Clear History…", role: .destructive) {
                     showClearHistoryConfirmation = true
                 }
-                .disabled(availableLanguages.isEmpty && currentRecords.isEmpty)
+                .foregroundStyle(totalHistoryCount == 0 ? Color.secondary : Color.red)
+                .disabled(totalHistoryCount == 0)
             }
             .padding(.horizontal)
             .alert("Clear Correction History?", isPresented: $showClearHistoryConfirmation) {
@@ -341,7 +347,7 @@ struct StatisticsUI: View {
                     refreshData()
                 }
             } message: {
-                Text("This will permanently delete all recorded grammar checks and statistics. This action cannot be undone.")
+                Text("This will permanently delete all \(totalHistoryCount) recorded grammar checks and statistics. This action cannot be undone.")
             }
         }
         .padding()
@@ -409,6 +415,7 @@ struct StatisticsUI: View {
         )
 
         // Record counts
+        totalHistoryCount = store.getRecordCount(language: nil)
         totalEntries = records.count
         errorFreeEntries = records.filter { $0.errors.isEmpty }.count
         if selectedErrorType == "ALL" {

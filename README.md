@@ -37,12 +37,12 @@ GrammifyAI uses **your own LLM API key** (or a local model via **Ollama** / **LM
 * **Floating Popup Near Selection:** Optionally anchor a compact, auto-sized suggestion popup right next to your selected text.
 * **Writing Statistics & Error Classification:** Automatically detects the language of your text, classifies mistakes into universal and language-specific grammar categories, and charts your error rate trends over time.
 * **Any OpenAI-Compatible or Local LLM:** Defaults to OpenAI (`gpt-4o-mini`), or point it to **Ollama**, **LM Studio**, **Groq**, **OpenRouter**, or any OpenAI-compatible endpoint.
-* **Native Menu Bar App:** Built with SwiftUI, supports **Launch at Login**, and includes built-in updates via **Check for Updates...** (Sparkle).
+* **Native Menu Bar App:** Built with SwiftUI with a native macOS menu (`Settings…` via `⌘,`, `Statistics…`, **Launch at Login**, and built-in updates via **Check for Updates…**).
 
 <p align="center">
-  <img width="500" alt="Suggestion Diff View" src="docs/images/suggestion.png" />
+  <img width="450" alt="Suggestion Diff View" src="docs/images/suggestion.png" />
   &nbsp;&nbsp;
-  <img width="280" alt="Settings Popover" src="docs/images/settings.png" />
+  <img width="340" alt="Settings Window" src="docs/images/settings.png" />
 </p>
 
 ---
@@ -85,15 +85,15 @@ You can use any OpenAI-compatible `/chat/completions` endpoint in **Settings**:
 2.  Right-click the GrammifyAI app and select **Open** to bypass the initial Gatekeeper check. Grant permission to open it if prompted.
     * *Note:* If the app is blocked, go to **System Settings > Privacy & Security** and allow the app to open.
     <img width="500" alt="open-app" src="https://github.com/user-attachments/assets/2d495b93-0f91-4e36-8163-5bf2b295d43e" />  
-3.  **Grant Accessibility permissions:** On first launch, macOS will automatically prompt you to grant Accessibility access. Click **Open System Settings** in the prompt (or use the **Grant Permission** button in the menu bar popover) and toggle **GrammifyAI** on in **System Settings > Privacy & Security > Accessibility**.  
+3.  **Grant Accessibility permissions:** On first launch, macOS will automatically prompt you to grant Accessibility access. Click **Open System Settings** in the prompt (or click the warning item in the GrammifyAI menu bar menu) and toggle **GrammifyAI** on in **System Settings > Privacy & Security > Accessibility**.  
     <img width="500" alt="accessibility" src="https://github.com/user-attachments/assets/ca8d366c-7685-4da6-a108-4b805bc66e77" />
-4.  Open **Settings** in the GrammifyAI menu bar popover:
-    * Enter your **API key**.
-    * *(Optional)* Customize the **API URL** (default: `https://api.openai.com`), **Model name** (default: `gpt-4o-mini`), keyboard shortcut, **Launch at Login**, or **Open suggestion near selected text**.
+4.  Click the GrammifyAI menu bar icon and select **Settings…** (`⌘ + ,`):
+    * Enter your **API Key**.
+    * *(Optional)* Customize the **API URL** (default: `https://api.openai.com`), **Model** (default: `gpt-4o-mini`), keyboard shortcut, **Launch at Login**, or **Open suggestion near selected text**.
 
 ## Updating the App
 
-1.  Click the GrammifyAI menu bar icon and select **Check for Updates...** to install updates in-app, or download the latest release manually from GitHub.
+1.  Click the GrammifyAI menu bar icon and select **Check for Updates…** to install updates in-app, or download the latest release manually from GitHub.
 2.  GrammifyAI signs releases with a persistent certificate so your macOS Accessibility permission is preserved across updates. If macOS ever requires re-authorization after a manual install, GrammifyAI automatically resets the stale entry and prompts you to toggle it back on.
 
 ---
@@ -104,7 +104,7 @@ You can use any OpenAI-compatible `/chat/completions` endpoint in **Settings**:
 2.  Press `⌘ + U` (or your custom shortcut).
 3.  Review the suggested correction and error category badges in the diff view.
 4.  Press `↩` (Enter) to replace the selected text directly in the source app, or press `⎋` (Escape) to dismiss (the suggestion is also copied to your clipboard automatically for manual `⌘ + V` pasting).
-5.  *(Optional)* Open **Statistics** from the menu bar to track your writing accuracy and most common error categories across languages over time, or export your history to CSV.
+5.  *(Optional)* Open **Statistics…** from the menu bar to track your writing accuracy and most common error categories across languages over time, or export your history to CSV.
 
 ### Known Successful Use Cases
 Used daily in *Google Docs*, *VS Code*, *Slack*, *Chrome*, *Notion*, *Messenger*, *Mail*, *Notes*, and standard web forms.
@@ -138,5 +138,5 @@ I built this tool to get quick, one-shortcut corrections without needing to enga
 ### 2. Privacy & Security
 Your API key is used **solely** to connect with the specified host (default: OpenAI) to provide functionality. It is not shared with anyone else.
 * **API Key Storage:** Stored locally on your device encrypted with AES-GCM (`CryptoKit`) in `~/Library/Application Support/harentius.GrammifyAI/credentials.enc`.
-* **Correction History & Statistics:** Stored strictly locally on your Mac (`~/Library/Application Support/harentius.GrammifyAI/GrammifyAI.store`) and can be cleared at any time from **Settings > Clear History** or **Statistics > Clear History…**.
+* **Correction History & Statistics:** Stored strictly locally on your Mac (`~/Library/Application Support/harentius.GrammifyAI/GrammifyAI.store`) and can be cleared at any time from **Settings > Clear History…** or **Statistics > Clear History…**.
 * Feel free to review the code and build the app yourself if you have any security concerns! ;)

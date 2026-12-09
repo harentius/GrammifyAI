@@ -104,7 +104,6 @@ struct GrammifyAIApp: App {
 
         Window("Settings", id: "settings") {
             SettingsUI(appState: appState)
-                .modelContainer(modelContainer)
         }
         .windowResizability(.contentSize)
         .commandsRemoved()

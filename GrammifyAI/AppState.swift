@@ -42,6 +42,7 @@ final class AppState: ObservableObject {
     }
 
     init() {
+        SettingsManager.syncDefaultPromptIfNeeded()
         checkPreconditions()
 
         if !Self.isRunningInPreview {
