@@ -52,9 +52,9 @@ xcodebuild -scheme GrammifyAI -configuration Release archive -archivePath ./buil
 - Returns `Result` type with success/error state
 
 **LlmClient.swift** (`OpenAIHelper.swift`) - LLM API integration
-- Sends text to OpenAI-compatible endpoint using structured `system` and `user` messages with `response_format: json_object` and `temperature: 0.1`
+- Sends text (wrapped in `<text_to_check>...</text_to_check>` delimiters) to OpenAI-compatible endpoint using structured `system` and `user` messages with `response_format: json_object` and `temperature: 0.1` (automatically retrying once without `response_format` or `temperature` if a model returns `HTTP 400`/`422` rejecting those parameters)
 - Combines the user-configurable writing prompt with a mandatory JSON output format and error categorization schema so user prompt edits cannot break response parsing
-- Supports custom API URLs via settings (defaults to OpenAI)
+- Normalizes custom API URLs into `/chat/completions` endpoints (defaulting bare hosts to `/v1/chat/completions`, upgrading Groq `/openai` and OpenRouter `/api` prefixes, and avoiding duplicate `/chat/completions` suffixes) and omits the `Authorization` requirement/header when pointing to a local endpoint (`localhost`, `127.0.0.1`, `0.0.0.0`, `::1`, `.local`) and no API key is set
 - Returns `Result` with corrected text, detected language, classified error fragments, or error details
 
 **SuggestionUI.swift** - Correction display window
@@ -70,7 +70,7 @@ xcodebuild -scheme GrammifyAI -configuration Release archive -archivePath ./buil
 
 **SettingsManager.swift** - User preferences persistence
 - Stores API token encrypted with AES-GCM (`CryptoKit`) in `~/Library/Application Support/harentius.GrammifyAI/credentials.enc` (with automatic migration from legacy `UserDefaults` and Keychain), and URL, model, custom prompt (`AI_PROMPT` + `AI_PROMPT_EDITED` flag so app updates only overwrite unedited prompts), and launch-at-login via `UserDefaults`
-- Defaults: `https://api.openai.com` and `gpt-4o-mini`
+- Defaults: `https://api.openai.com/v1` and `gpt-4o-mini`
 - Handles `SMAppService` registration for launch-at-login (macOS 13+)
 
 ### Data Flow
@@ -101,4 +101,4 @@ xcodebuild -scheme GrammifyAI -configuration Release archive -archivePath ./buil
 
 **Keyboard Shortcut:** The shortcut is defined via the KeyboardShortcuts library with name `.improveWriting`. Default is `⌘ + U` but users can customize in settings.
 
-**LLM Integration:** The client supports any OpenAI-compatible API by parsing the URL into components (scheme, host, port, basePath) and appending `/chat/completions`. Error responses include full server response body for debugging.
+**LLM Integration:** The client supports any OpenAI-compatible API by normalizing the configured URL into a valid `/chat/completions` endpoint (defaulting empty paths to `/v1/chat/completions` and preserving explicit paths/query parameters). Error responses include full server response body for debugging.

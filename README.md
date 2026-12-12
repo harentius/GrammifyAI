@@ -23,6 +23,7 @@ GrammifyAI uses **your own LLM API key** (or a local model via **Ollama** / **LM
 | :--- | :--- | :--- | :--- |
 | **System-wide workflow** | `⌘ + U` → `↩` replaces text in-place | Browser extension / heavy desktop agent | Manual copy, switch window, paste |
 | **Visual word-level diff** | Color-coded additions & deletions before applying | Single-error underlines or blind rewrite | Plain text output without diff |
+| **Custom writing prompts** | Tailor tone & strictness while keeping diffs & analytics intact | Fixed presets only | Re-type prompt every session |
 | **Error category analytics** | Tracks recurring grammar blind spots over time + CSV export | Basic weekly email summaries | None |
 | **Multilingual & language learning** | Any language + dedicated **German** & **English** grammar categories | Primarily English-focused | Manual prompting required |
 | **Pricing & privacy** | **Free & Open Source** (BYOK or 100% offline with Ollama) | \$12–\$30/month subscription | \$20/month or cloud-only |
@@ -35,8 +36,9 @@ GrammifyAI uses **your own LLM API key** (or a local model via **Ollama** / **LM
 * **Word-Level Visual Diff & Error Badges:** Inspect exact additions (green) and deletions (red strikethrough) alongside classified error badges (hover any badge to see the exact `"original" → "corrected"` fragment).
 * **One-Key Direct Replace (`↩`):** Press `↩` (Enter) in the suggestion popup to immediately replace the selected text in the source application, or `⎋` (Escape) to dismiss. Suggestions are also automatically copied to your clipboard.
 * **Floating Popup Near Selection:** Optionally anchor a compact, auto-sized suggestion popup right next to your selected text.
+* **Custom Writing Prompts:** Customize how the LLM edits your writing (e.g., fix grammar only while keeping casual Slack tone, polish into concise business prose, or enforce idiomatic target-language phrasing) while JSON formatting and error classification stay protected automatically.
 * **Writing Statistics & Error Classification:** Automatically detects the language of your text, classifies mistakes into universal and language-specific grammar categories, and charts your error rate trends over time.
-* **Any OpenAI-Compatible or Local LLM:** Defaults to OpenAI (`gpt-4o-mini`), or point it to **Ollama**, **LM Studio**, **Groq**, **OpenRouter**, or any OpenAI-compatible endpoint.
+* **Any OpenAI-Compatible or Local LLM:** Defaults to OpenAI (`gpt-4o-mini`), or point it to **Ollama**, **LM Studio** (no API key required for local endpoints), **Groq**, **OpenRouter**, or any OpenAI-compatible endpoint.
 * **Native Menu Bar App:** Built with SwiftUI with a native macOS menu (`Settings…` via `⌘,`, `Statistics…`, **Launch at Login**, and built-in updates via **Check for Updates…**).
 
 <p align="center">
@@ -44,6 +46,18 @@ GrammifyAI uses **your own LLM API key** (or a local model via **Ollama** / **LM
   &nbsp;&nbsp;
   <img width="340" alt="Settings Window" src="docs/images/settings.png" />
 </p>
+
+<details>
+<summary><strong>Example Custom Prompts you can paste into Settings</strong></summary>
+
+* **Grammar & Typos Only (Preserve Casual Tone):**
+  > `Detect the language of the provided text and fix only clear grammar, spelling, and punctuation mistakes. Keep my original casual tone, word choices, and sentence structure intact.`
+* **Concise Professional Polish:**
+  > `Detect the language of the provided text, fix grammar mistakes, and tighten wordy phrasing so it reads clearly, naturally, and concisely in a professional setting.`
+* **Strict Native Idioms (Language Learning):**
+  > `Detect the language of the provided text, correct all grammar mistakes, and replace unnatural or literal translations with phrasing a native speaker would naturally write.`
+
+</details>
 
 ---
 
@@ -69,11 +83,11 @@ You can use any OpenAI-compatible `/chat/completions` endpoint in **Settings**:
 
 | Provider | API URL | Example Model Name | Notes |
 | :--- | :--- | :--- | :--- |
-| **OpenAI** *(Default)* | `https://api.openai.com` | `gpt-4o-mini` | Fast, accurate, fractions of a cent per day |
-| **Ollama** *(Local / Offline)* | `http://localhost:11434/v1` | `llama3.1:8b` / `qwen2.5:14b` | 100% private & free on Apple Silicon |
-| **LM Studio** *(Local)* | `http://localhost:1234/v1` | `local-model` | Run any local GGUF/MLX model |
-| **Groq** | `https://api.groq.com/openai` | `llama-3.3-70b-versatile` | Near-instant inference |
-| **OpenRouter** | `https://openrouter.ai/api` | `anthropic/claude-3.5-haiku` | Access 100+ models with one key |
+| **OpenAI** *(Default)* | `https://api.openai.com/v1` | `gpt-4o-mini` | Fast, accurate, fractions of a cent per day |
+| **Ollama** *(Local / Offline)* | `http://localhost:11434/v1` | `llama3.1:8b` / `qwen2.5:14b` | 100% private & free on Apple Silicon (no API key needed) |
+| **LM Studio** *(Local)* | `http://localhost:1234/v1` | `local-model` | Run any local GGUF/MLX model (no API key needed) |
+| **Groq** | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` | Near-instant inference |
+| **OpenRouter** | `https://openrouter.ai/api/v1` | `anthropic/claude-3.5-haiku` | Access 100+ models with one key |
 
 ---
 
@@ -88,8 +102,8 @@ You can use any OpenAI-compatible `/chat/completions` endpoint in **Settings**:
 3.  **Grant Accessibility permissions:** On first launch, macOS will automatically prompt you to grant Accessibility access. Click **Open System Settings** in the prompt (or click the warning item in the GrammifyAI menu bar menu) and toggle **GrammifyAI** on in **System Settings > Privacy & Security > Accessibility**.  
     <img width="500" alt="accessibility" src="https://github.com/user-attachments/assets/ca8d366c-7685-4da6-a108-4b805bc66e77" />
 4.  Click the GrammifyAI menu bar icon and select **Settings…** (`⌘ + ,`):
-    * Enter your **API Key**.
-    * *(Optional)* Customize the **API URL** (default: `https://api.openai.com`), **Model** (default: `gpt-4o-mini`), keyboard shortcut, **Launch at Login**, or **Open suggestion near selected text**.
+    * Enter your **API Key** *(optional when using a local `localhost` endpoint such as Ollama or LM Studio)*.
+    * *(Optional)* Customize the **API URL** (default: `https://api.openai.com/v1`), **Model** (default: `gpt-4o-mini`), **Prompt**, keyboard shortcut, **Launch at Login**, or **Open suggestion near selected text**, and click **Test Connection** to verify your setup.
 
 ## Updating the App
 
@@ -138,5 +152,5 @@ I built this tool to get quick, one-shortcut corrections without needing to enga
 ### 2. Privacy & Security
 Your API key is used **solely** to connect with the specified host (default: OpenAI) to provide functionality. It is not shared with anyone else.
 * **API Key Storage:** Stored locally on your device encrypted with AES-GCM (`CryptoKit`) in `~/Library/Application Support/harentius.GrammifyAI/credentials.enc`.
-* **Correction History & Statistics:** Stored strictly locally on your Mac (`~/Library/Application Support/harentius.GrammifyAI/GrammifyAI.store`) and can be cleared at any time from **Settings > Clear History…** or **Statistics > Clear History…**.
+* **Correction History & Statistics:** Stored strictly locally on your Mac (`~/Library/Application Support/harentius.GrammifyAI/GrammifyAI.store`) and can be cleared at any time from **Statistics > Clear History…**.
 * Feel free to review the code and build the app yourself if you have any security concerns! ;)

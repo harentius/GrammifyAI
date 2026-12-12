@@ -17,6 +17,7 @@ final class AppState: ObservableObject {
     @Published var suggestion = ""
     @Published var detectedErrors: [CorrectionError] = []
     @Published var detectedLanguage: String = ""
+    @Published var hasErrorClassification: Bool = true
     @Published var requestID: UUID = UUID()
     var lastProcessedRequestID: UUID? = nil
     @Published var historyVersion: Int = 0
@@ -97,8 +98,7 @@ final class AppState: ObservableObject {
     }
 
     public func checkPreconditions() {
-        let openAIToken = SettingsManager.getAIApiToken()
-        openAIKeySetUp = !openAIToken.isEmpty
+        openAIKeySetUp = SettingsManager.isAIConfigured()
 
         let trusted = AXIsProcessTrusted()
         accessibilityAPIPermissionSetUp = trusted
@@ -181,6 +181,7 @@ final class AppState: ObservableObject {
         errorDetails = ""
         detectedErrors = []
         detectedLanguage = ""
+        hasErrorClassification = true
     }
 
     public func applySuggestion() {

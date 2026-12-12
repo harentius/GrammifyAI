@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.18.0
+
+* Allow empty API keys when using local LLM endpoints (such as Ollama or LM Studio on localhost)
+* Add 'Test Connection' button in Settings to verify API URL, key, model, and prompt configuration inline
+* Normalize custom API URLs automatically (defaulting bare hosts to /v1/chat/completions, upgrading Groq and OpenRouter base paths, and avoiding duplicate /chat/completions suffixes)
+* Automatically retry LLM requests when a provider or reasoning model rejects JSON response_format or custom temperature parameters
+* Distinguish unchanged checks ('Perfect — no errors found') from error-free stylistic or custom-prompt rewrites ('Updated — no grammar errors') and wrap input text in delimiters to prevent prompt injection
+
 ## 0.17.0
 
 * Add custom prompt editor in Settings with a 'Customized' badge and 'Reset to Default' button while keeping JSON output formatting and error categorization protected

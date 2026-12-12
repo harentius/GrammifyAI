@@ -10,6 +10,11 @@ struct SettingsUI: View {
     @State private var prompt: String = SettingsManager.getAIPrompt()
     @State private var launchAtLogin: Bool = SettingsManager.getLaunchAtLogin()
     @State private var openNearSelection: Bool = SettingsManager.getOpenNearSelection()
+    @State private var isTestingConnection: Bool = false
+    @State private var connectionTestSucceeded: Bool? = nil
+    @State private var connectionTestMessage: String = ""
+    @State private var connectionTestDetails: String = ""
+    @State private var connectionTestTask: Task<Void, Never>? = nil
 
     private var isPromptCustomized: Bool {
         let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -28,16 +33,19 @@ struct SettingsUI: View {
                         Text("API Key")
                             .foregroundStyle(.secondary)
                             .frame(width: 72, alignment: .leading)
-                        SecureField("API key", text: $openAIKey)
-                            .textFieldStyle(.roundedBorder)
-                            .disableAutocorrection(true)
+                        SecureField(
+                            SettingsManager.isLocalAIEndpoint(apiUrl) ? "Optional for local endpoints" : "API key",
+                            text: $openAIKey
+                        )
+                        .textFieldStyle(.roundedBorder)
+                        .disableAutocorrection(true)
                     }
 
                     GridRow {
                         Text("API URL")
                             .foregroundStyle(.secondary)
                             .frame(width: 72, alignment: .leading)
-                        TextField("https://api.openai.com", text: $apiUrl)
+                        TextField(SettingsManager.defaultAIUrl, text: $apiUrl)
                             .textFieldStyle(.roundedBorder)
                             .disableAutocorrection(true)
                     }
@@ -46,7 +54,7 @@ struct SettingsUI: View {
                         Text("Model")
                             .foregroundStyle(.secondary)
                             .frame(width: 72, alignment: .leading)
-                        TextField("gpt-4o-mini", text: $model)
+                        TextField(SettingsManager.defaultAIModel, text: $model)
                             .textFieldStyle(.roundedBorder)
                             .disableAutocorrection(true)
                     }
@@ -136,14 +144,36 @@ struct SettingsUI: View {
             }
 
             HStack(spacing: 8) {
+                Button("Test Connection") {
+                    runConnectionTest()
+                }
+                .disabled(isTestingConnection)
+
+                if isTestingConnection {
+                    ProgressView()
+                        .controlSize(.small)
+                } else if let succeeded = connectionTestSucceeded {
+                    HStack(spacing: 4) {
+                        Image(systemName: succeeded ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                        Text(connectionTestMessage)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                    .font(.caption)
+                    .foregroundStyle(succeeded ? .green : .red)
+                    .help(connectionTestDetails.isEmpty ? connectionTestMessage : "\(connectionTestMessage)\n\(connectionTestDetails)")
+                }
+
                 Spacer()
                 Button("Cancel") {
+                    connectionTestTask?.cancel()
                     appState.showSettingsUI = false
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
 
                 Button("Save") {
+                    connectionTestTask?.cancel()
                     SettingsManager.setAIApiToken(token: openAIKey)
                     SettingsManager.setAIUrl(url: apiUrl)
                     SettingsManager.setAIModel(model: model)
@@ -162,16 +192,62 @@ struct SettingsUI: View {
         }
         .padding(20)
         .frame(width: 460)
+        .onChange(of: apiUrl) { _, _ in resetConnectionTestStatus() }
+        .onChange(of: openAIKey) { _, _ in resetConnectionTestStatus() }
+        .onChange(of: model) { _, _ in resetConnectionTestStatus() }
         .onAppear {
             appState.showSettingsUI = true
             reloadSettings()
         }
         .onDisappear {
+            connectionTestTask?.cancel()
             appState.showSettingsUI = false
         }
     }
 
+    private func resetConnectionTestStatus() {
+        connectionTestTask?.cancel()
+        isTestingConnection = false
+        connectionTestSucceeded = nil
+        connectionTestMessage = ""
+        connectionTestDetails = ""
+    }
+
+    private func runConnectionTest() {
+        connectionTestTask?.cancel()
+        isTestingConnection = true
+        connectionTestSucceeded = nil
+        connectionTestMessage = ""
+        connectionTestDetails = ""
+
+        let currentUrl = apiUrl
+        let currentKey = openAIKey
+        let currentModel = model
+        let currentPrompt = prompt
+
+        connectionTestTask = Task {
+            let result = await LlmClient().testConnection(
+                apiUrl: currentUrl,
+                apiToken: currentKey,
+                model: currentModel,
+                prompt: currentPrompt
+            )
+            guard !Task.isCancelled else { return }
+            isTestingConnection = false
+            if result.isSuccessful() {
+                connectionTestSucceeded = true
+                connectionTestMessage = "Connected"
+                connectionTestDetails = ""
+            } else {
+                connectionTestSucceeded = false
+                connectionTestMessage = result.error
+                connectionTestDetails = result.errorDetails
+            }
+        }
+    }
+
     private func reloadSettings() {
+        resetConnectionTestStatus()
         apiUrl = SettingsManager.getAIUrl()
         model = SettingsManager.getAIModel()
         openAIKey = SettingsManager.getAIApiToken()
