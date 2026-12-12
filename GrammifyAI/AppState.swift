@@ -97,8 +97,7 @@ final class AppState: ObservableObject {
     }
 
     public func checkPreconditions() {
-        let openAIToken = SettingsManager.getAIApiToken()
-        openAIKeySetUp = !openAIToken.isEmpty
+        openAIKeySetUp = SettingsManager.isAIConfigured()
 
         let trusted = AXIsProcessTrusted()
         accessibilityAPIPermissionSetUp = trusted

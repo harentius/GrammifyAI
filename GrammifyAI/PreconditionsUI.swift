@@ -9,7 +9,7 @@ struct PreconditionsUI: View {
             Button {
                 onOpenSettings()
             } label: {
-                Label("Set OpenAI Key in Settings…", systemImage: "exclamationmark.triangle")
+                Label("Set API Key in Settings…", systemImage: "exclamationmark.triangle")
             }
         }
 

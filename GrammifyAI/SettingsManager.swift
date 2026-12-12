@@ -15,6 +15,8 @@ struct SettingsManager {
     private static let SETTING_OPEN_NEAR_SELECTION = "OPEN_NEAR_SELECTION"
     private static let CREDENTIALS_FILENAME = "credentials.enc"
 
+    public static let defaultAIUrl = "https://api.openai.com/v1"
+    public static let defaultAIModel = "gpt-4o-mini"
     public static let defaultAIPrompt = "Detect the language of the provided text and correct its writing according to that language's grammar rules."
 
     private static var cachedApiToken: String?
@@ -182,31 +184,81 @@ struct SettingsManager {
     }
 
     static public func getAIUrl() -> String {
-        let endpoint = UserDefaults.standard.string(forKey: SettingsManager.SETTING_AI_API_URL)
-
-        if ((endpoint == nil) || endpoint!.isEmpty) {
-            return "https://api.openai.com"
+        guard let endpoint = UserDefaults.standard.string(forKey: SettingsManager.SETTING_AI_API_URL)?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+              !endpoint.isEmpty else {
+            return defaultAIUrl
         }
 
-        return endpoint!
+        if endpoint == "https://api.openai.com" || endpoint == "https://api.openai.com/" {
+            return defaultAIUrl
+        }
+
+        return endpoint
     }
 
     static public func setAIUrl(url: String) {
-        UserDefaults.standard.set(url, forKey: SettingsManager.SETTING_AI_API_URL)
+        UserDefaults.standard.set(url.trimmingCharacters(in: .whitespacesAndNewlines), forKey: SettingsManager.SETTING_AI_API_URL)
+    }
+
+    /// Adds a default scheme (`http://` for local hosts, `https://` otherwise) when omitted
+    /// so `URL`/`URLComponents` can reliably parse the host and port.
+    static public func normalizedURLString(_ urlString: String) -> String {
+        let trimmed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return defaultAIUrl }
+        if trimmed.contains("://") {
+            return trimmed
+        }
+
+        let authority = trimmed.split(separator: "/").first.map(String.init) ?? trimmed
+        let hostCandidate: String
+        if authority.hasPrefix("["), let closingBracket = authority.firstIndex(of: "]") {
+            hostCandidate = String(authority[...closingBracket]).lowercased()
+        } else {
+            hostCandidate = (authority.split(separator: ":").first.map(String.init) ?? authority).lowercased()
+        }
+
+        let isLocal = isLocalHost(hostCandidate)
+        return (isLocal ? "http://" : "https://") + trimmed
+    }
+
+    private static func isLocalHost(_ host: String) -> Bool {
+        let lower = host.lowercased()
+        return lower == "localhost"
+            || lower == "127.0.0.1"
+            || lower == "0.0.0.0"
+            || lower == "::1"
+            || lower == "[::1]"
+            || lower.hasSuffix(".local")
+    }
+
+    static public func isLocalAIEndpoint(_ urlString: String = getAIUrl()) -> Bool {
+        let trimmed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        let normalized = normalizedURLString(trimmed)
+        guard let host = URLComponents(string: normalized)?.host, !host.isEmpty else {
+            return false
+        }
+        return isLocalHost(host)
+    }
+
+    static public func isAIConfigured() -> Bool {
+        let token = getAIApiToken().trimmingCharacters(in: .whitespacesAndNewlines)
+        return !token.isEmpty || isLocalAIEndpoint()
     }
 
     static public func setAIModel(model: String) {
-        UserDefaults.standard.set(model, forKey: SettingsManager.SETTING_AI_MODEL)
+        UserDefaults.standard.set(model.trimmingCharacters(in: .whitespacesAndNewlines), forKey: SettingsManager.SETTING_AI_MODEL)
     }
 
     static public func getAIModel() -> String {
-        let model = UserDefaults.standard.string(forKey: SettingsManager.SETTING_AI_MODEL)
-
-        if ((model == nil) || model!.isEmpty) {
-            return  "gpt-4o-mini"
+        guard let model = UserDefaults.standard.string(forKey: SettingsManager.SETTING_AI_MODEL)?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+              !model.isEmpty else {
+            return defaultAIModel
         }
 
-        return model!
+        return model
     }
 
     static public func getLaunchAtLogin() -> Bool {
