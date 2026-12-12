@@ -17,6 +17,11 @@ struct SuggestionUI: View {
         appState.selectionAnchorRect != nil
     }
 
+    private var isTextUnchanged: Bool {
+        appState.suggestion.trimmingCharacters(in: .whitespacesAndNewlines) ==
+            appState.originalText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private var canApplySuggestion: Bool {
         !appState.isOpenAIRequestPending
             && !appState.isOpenAIError
@@ -48,6 +53,7 @@ struct SuggestionUI: View {
         hasher.combine(appState.isAccessibilityAPIError)
         hasher.combine(appState.originalText)
         hasher.combine(appState.suggestion)
+        hasher.combine(appState.hasErrorClassification)
         hasher.combine(appState.detectedErrors.count)
         for error in appState.detectedErrors {
             hasher.combine(error.category.rawValue)
@@ -96,19 +102,7 @@ struct SuggestionUI: View {
 
     @ViewBuilder
     private var errorCategoriesView: some View {
-        if appState.detectedErrors.isEmpty {
-            HStack(spacing: 4) {
-                Image(systemName: "checkmark.circle.fill")
-                Text("Perfect — no errors found")
-            }
-            .font(.caption)
-            .fontWeight(.medium)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(Color.green.opacity(0.15))
-            .foregroundStyle(.green)
-            .clipShape(Capsule())
-        } else {
+        if !appState.detectedErrors.isEmpty {
             FlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
                 ForEach(groupedErrorBadges) { item in
                     Text("\(item.category.rawValue) · \(item.category.description)")
@@ -122,6 +116,30 @@ struct SuggestionUI: View {
                         .help(item.tooltips.joined(separator: "\n"))
                 }
             }
+        } else if isTextUnchanged {
+            HStack(spacing: 4) {
+                Image(systemName: "checkmark.circle.fill")
+                Text("Perfect — no errors found")
+            }
+            .font(.caption)
+            .fontWeight(.medium)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Color.green.opacity(0.15))
+            .foregroundStyle(.green)
+            .clipShape(Capsule())
+        } else if appState.hasErrorClassification {
+            HStack(spacing: 4) {
+                Image(systemName: "sparkles")
+                Text("Updated — no grammar errors")
+            }
+            .font(.caption)
+            .fontWeight(.medium)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Color.secondary.opacity(0.15))
+            .foregroundStyle(.secondary)
+            .clipShape(Capsule())
         }
     }
 
@@ -283,16 +301,19 @@ struct SuggestionUI: View {
                     appState.suggestion = result.output
                     appState.detectedErrors = result.errors
                     appState.detectedLanguage = result.detectedLanguage
+                    appState.hasErrorClassification = result.hasErrorClassification
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(appState.suggestion, forType: .string)
 
-                    // Save to history with detected language
-                    saveToHistory(
-                        originalText: textToCheck,
-                        correctedText: result.output,
-                        errors: result.errors,
-                        language: result.detectedLanguage.isEmpty ? "unknown" : result.detectedLanguage
-                    )
+                    // Save to history when structured error classification succeeded
+                    if result.hasErrorClassification {
+                        saveToHistory(
+                            originalText: textToCheck,
+                            correctedText: result.output,
+                            errors: result.errors,
+                            language: result.detectedLanguage.isEmpty ? "unknown" : result.detectedLanguage
+                        )
+                    }
                 } else {
                     appState.isOpenAIError = true
                     appState.openAIError = result.error
